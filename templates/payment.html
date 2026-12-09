@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Secure Payment — SafarBombay{% endblock %}
+
+{% block content %}
+
+<main class="auth-page">
+
+    <div class="payment-layout">
+
+        <!-- Payment Section -->
+        <section class="form-card">
+
+            <a class="back-home" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to dashboard
+            </a>
+
+            <span class="eyebrow">SECURE CHECKOUT</span>
+
+            <h1>Complete your booking</h1>
+
+            <p class="muted">
+                Complete your payment securely using Razorpay.
+            </p>
+
+            <div class="payment-notice">
+                <i class="fa-solid fa-circle-info"></i>
+
+                <span>
+                    You are using Razorpay Test Mode.
+                    No real money will be charged.
+                </span>
+            </div>
+
+            <!-- Razorpay Payment Button -->
+            <button
+                type="button"
+                id="razorpay-button"
+                class="btn btn-dark full"
+                onclick="openRazorpayCheckout()">
+
+                Pay ₹{{ '%.2f'|format(booking.total) }}
+
+            </button>
+
+            <p class="muted" style="margin-top: 15px; text-align:center;">
+                Powered by Razorpay
+            </p>
+
+        </section>
+
+
+        <!-- Booking Summary -->
+        <aside class="order-card">
+
+            <span class="eyebrow">BOOKING SUMMARY</span>
+
+            <h2>{{ booking.title }}</h2>
+
+            <p>Guide: {{ booking.guide_name }}</p>
+
+            <p>Area: {{ booking.area }}</p>
+
+            <p>Date: {{ booking.tour_date }}</p>
+
+            <p>Travellers: {{ booking.travelers }}</p>
+
+            <hr>
+
+            <div class="total-row">
+
+                <span>Total</span>
+
+                <b>
+                    ₹{{ '%.2f'|format(booking.total) }}
+                </b>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+
+    function openRazorpayCheckout() {
+
+        const button = document.getElementById("razorpay-button");
+
+        if (typeof Razorpay === "undefined") {
+            alert("Unable to load Razorpay Checkout. Check your internet connection.");
+            return;
+        }
+
+        button.disabled = true;
+
+        const options = {
+
+            key: {{ razorpay_key_id|tojson }},
+
+            amount: {{ razorpay_amount|tojson }},
+
+            currency: "INR",
+
+            name: "Safar Bombay",
+
+            description: "Tour Booking Payment",
+
+            order_id: {{ razorpay_order_id|tojson }},
+
+            prefill: {
+
+                name: {{ current_user["name"]|tojson }},
+
+                email: {{ current_user["email"]|tojson }},
+
+                contact: {{ (current_user["phone"] or "")|tojson }}
+
+            },
+
+            theme: {
+                color: "#222222"
+            },
+
+            handler: async function (response) {
+
+    console.log("Razorpay Payment Response:", response);
+
+    try {
+
+        const result = await fetch(
+            "{{ url_for('verify_payment', booking_id=booking.id) }}",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(response)
+            }
+        );
+
+        const data = await result.json();
+
+        if (!result.ok || !data.success) {
+            throw new Error(data.message || "Payment verification failed.");
+        }
+
+        alert("Payment verified successfully!");
+
+        window.location.href =
+            "{{ url_for('payment_success', booking_id=booking.id) }}";
+
+    } catch (error) {
+
+        console.error("Verification Error:", error);
+
+        alert(error.message);
+
+        button.disabled = false;
+
+    }
+
+},
+
+            modal: {
+
+                ondismiss: function () {
+
+                    button.disabled = false;
+
+                    console.log("Razorpay Checkout closed.");
+
+                }
+
+            }
+
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", function (response) {
+
+            console.error("Payment Failed:", response.error);
+
+            alert(
+                "Payment Failed: " +
+                response.error.description
+            );
+
+            button.disabled = false;
+
+        });
+
+        razorpay.open();
+
+    }
+
+</script>
+
+{% endblock %}

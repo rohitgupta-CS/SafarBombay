@@ -1,0 +1,32 @@
+"""Basic route and workflow tests. Run with: python test_app.py"""
+from app import app, init_db
+init_db()
+app.config.update(TESTING=True, SECRET_KEY="test-secret")
+client = app.test_client()
+checks=[]
+def check(label, ok):
+    checks.append(bool(ok))
+    print(("PASS " if ok else "FAIL ")+label)
+
+r=client.get("/")
+check("Home page loads",r.status_code==200 and b"Discover the soul" in r.data)
+r=client.get("/explore")
+check("Explore page loads",r.status_code==200 and b"Explore by category" in r.data)
+r=client.get("/guides")
+check("Guide directory loads with seeded guides",r.status_code==200 and b"Aarav Mehta" in r.data)
+r=client.get("/login")
+check("Login page includes back-home and demo credentials",r.status_code==200 and b"Back to Home" in r.data and b"user123" in r.data)
+r=client.get("/signup?role=guide")
+check("Guide sign-up form loads",r.status_code==200 and b"Local Guide" in r.data)
+r=client.get("/dashboard")
+check("Dashboard redirects when logged out",r.status_code==302)
+r=client.post("/login",data={"email":"user@safarbombay.demo","password":"user123"},follow_redirects=True)
+check("Demo user can log in and see dashboard",r.status_code==200 and b"Traveller Dashboard" in r.data)
+r=client.get("/guides")
+check("Logged-in user can browse guides",r.status_code==200 and b"View profile" in r.data)
+r=client.post("/login",data={"email":"aarav.guide@safarbombay.demo","password":"guide123"},follow_redirects=True)
+check("Demo guide can log in and see guide dashboard",r.status_code==200 and b"Guide Dashboard" in r.data and b"Publish a new tour" in r.data)
+check("Unknown route returns 404",client.get("/missing-page").status_code==404)
+check("Home page has local destination images",client.get("/static/images/gateway-of-india.jpg").status_code==200)
+print(f"\\n{sum(checks)}/{len(checks)} checks passed.")
+raise SystemExit(0 if all(checks) else 1)

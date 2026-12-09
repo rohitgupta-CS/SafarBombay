@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Explore Mumbai — SafarBombay{% endblock %}{% block content %}
+<main class="container page-wrap"><section class="page-hero"><span class="eyebrow">YOUR BOMBAY, YOUR WAY</span><h1>Explore <em>Mumbai</em></h1><p>Choose a category and discover places, local experiences and stories that make the city unforgettable.</p></section>
+<div class="section-head compact"><div><span class="eyebrow">FIND YOUR KIND OF BOMBAY</span><h2>Explore by category</h2></div></div>
+<div class="category-grid" id="categoryGrid"></div><section class="results-panel"><div class="section-head compact"><div><span class="eyebrow">HANDPICKED FOR YOU</span><h2 id="resultTitle">Popular Mumbai Spots</h2></div><span id="resultCount" class="result-count"></span></div><div class="place-grid explore-grid" id="placeGrid"></div></section>
+<section class="guide-cta"><div><span class="eyebrow">MAKE IT PERSONAL</span><h2>Want to explore with a local?</h2><p>Find a guide for a heritage walk, food tour, photo walk and more.</p></div><a class="btn btn-gold" href="{{ url_for('find_guides') }}">Find a Guide <i class="fa-solid fa-arrow-right"></i></a></section></main>
+{% endblock %}{% block scripts %}<script src="{{ url_for('static',filename='js/explore.js') }}"></script>{% endblock %}
