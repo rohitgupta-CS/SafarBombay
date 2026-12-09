@@ -1,9 +1,8 @@
 # SafarBombay — Mumbai Travel & Local Guide Website
 
-A Flask website based on the supplied Safar Bombay Black Book PDF and the partially completed Flask ZIP. The original navy, gold and cream visual theme and bundled Mumbai destination photographs are retained. The original prototype's account and guide-booking placeholders have been extended into a working local demonstration.
+The original navy, gold and cream visual theme and bundled Mumbai destination photographs are retained. The original prototype's account and guide-booking placeholders have been extended into a working local demonstration.
 
-## Main features
-
+Main features
 - Home page with hero banner, trip planner, featured places, gallery, benefits and Google Maps link.
 - Explore page with 10 experience categories and instant filtering across Mumbai destinations.
 - Separate Traveller and Local Guide registration.
@@ -50,25 +49,19 @@ safar_bombay_complete/
 1. Extract the ZIP.
 2. Open Command Prompt or PowerShell inside the extracted `safar_bombay_complete` folder.
 3. Check Python is installed:
-
-   ```bash
+   ``bash
    python --version
-   ```
-
-4. Install Flask:
-
+   ``
+5. Install Flask:
    ```bash
    python -m pip install -r requirements.txt
    ```
-
-5. Start the website:
-
+6. Start the website:
    ```bash
    python app.py
    ```
-
-6. Open `http://127.0.0.1:5000/`.
-
+7. Open `http://127.0.0.1:5000/`.
+8. 
 You do **not** have to create a virtual environment to run the project. A virtual environment is optional. If you want one, run `python -m venv venv` and activate it before installing Flask.
 
 ## Demo login accounts
@@ -79,11 +72,9 @@ You do **not** have to create a virtual environment to run the project. A virtua
 | Guide | `aarav.guide@safarbombay.demo` | `guide123` |
 | Guide | `maya.guide@safarbombay.demo` | `guide123` |
 | Guide | `kabir.guide@safarbombay.demo` | `guide123` |
-
 Demo records are inserted automatically when the app starts for the first time.
 
-## How to demonstrate the main flow
-
+How to demonstrate the main flow
 1. Open Home and Explore, then try the category filter.
 2. Open **Find a Guide** and view a guide's profile and tours.
 3. Sign in as the demo traveller using the credentials above.
@@ -92,16 +83,13 @@ Demo records are inserted automatically when the app starts for the first time.
 6. Open the traveller dashboard to show the booking receipt/status.
 7. Log out and sign in as a guide. Publish a tour and review booking requests in the guide dashboard.
 
-## Test the project
-
+Test the project
 ```bash
 python test_app.py
 ```
-
 The test script checks the main pages, demo logins, dashboard access and bundled image delivery.
 
-## Important project notes
-
+Important project notes
 - SQLite database `safar_bombay.db` is generated automatically in the project folder.
 - Passwords are stored as hashes, not plain text.
 - The payment page is intentionally a dummy payment flow for college demonstration. Never enter real card or bank details.
